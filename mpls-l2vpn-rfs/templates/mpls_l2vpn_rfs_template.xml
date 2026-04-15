@@ -1,0 +1,85 @@
+<config-template servicepoint="l2vpn"
+	xmlns="http://tail-f.com/ns/config/1.0">
+	<devices xmlns="http://tail-f.com/ns/ncs">
+		<device>
+			<name>{device}</name>
+			<config>
+				<l2vpn xmlns="http://tail-f.com/ned/cisco-ios-xr">
+					<pw-class>
+						<name>{name}</name>
+						<encapsulation>
+							<mpls />
+						</encapsulation>
+					</pw-class>
+					<!-- Phase 2 start -->
+					<xconnect foreach="{xconnect-list}">
+						<group>
+							<name>{xconnect-group-name}</name>
+							<p2p>
+								<name>{p2p-name}</name>
+								<interface foreach="{p2p-interface-list}">
+									<name>{interface-id}</name>
+								</interface>
+								<neighbor foreach="{p2p-neighbor-list}">
+									<address>{nei-ip}</address>
+									<pw-id>{vpn-id}</pw-id>
+									<pw-class>{../../pw-class}</pw-class>
+								</neighbor>
+							</p2p>
+							</group>
+						</xconnect>
+					<!-- Phase 2 end -->
+
+					<bridge>
+						<group>
+							<group-name>{bri-grp-name}</group-name>
+
+							<bridge-domain>
+								<bridge-domain-name>{bri-dom-name}</bridge-domain-name>
+								<mtu>9100</mtu>
+								<!-- Point to Multi Point -->
+								<!-- Not required as this condifiton talks about only mpls-l2vpn 
+									service and mpls-l2vpn service is using l2vpn-pw module <neighbor when="{starts-with(sub-service-id,'6.7') 
+									or sub-service-id='6.4' or sub-service-id='6.41' or sub-service-id='6.43' 
+									or sub-service-id='6.44' or sub-service-id='6.49' or sub-service-id='6.5' 
+									or sub-service-id='6.52' or sub-service-id='6.53' or sub-service-id='6.58' 
+									or sub-service-id='6.59' or sub-service-id='6.61' or sub-service-id='6.62' 
+									or sub-service-id='6.67' or sub-service-id='6.68'}"> <address>{/ecr-nei-ip}</address> 
+									<pw-id>{neighbor/vpn-id}</pw-id> <pw-class>{/pw-class}</pw-class> </neighbor> -->
+									<!-- l2vpn and Point 2 Point -->
+									<neighbor
+										when="{starts-with(sub-service-id,'2.') or starts-with(sub-service-id,'5.')}"
+										foreach="{neighbor}">
+										<address>{ip}</address>
+										<pw-id>{vpn-id}</pw-id>
+										<pw-class>{../pw-class}</pw-class>
+									</neighbor>
+									<!-- Phase 2 start -->
+
+									<interface foreach="{interface-list}">
+										<name>{interface-id}</name>
+									</interface>
+									<routed>
+										<interface foreach="{routed-interface-list}">
+											<name>{interface-id}</name>
+										</interface>
+									</routed>
+									<!-- Phase 2 end -->
+								<!-- Point To Multi Point -->
+								<!-- Not required as this condifiton talks about only mpls-l2vpn 
+									service and mpls-l2vpn service is using l2vpn-pw module <vfi when="{starts-with(sub-service-id,'6.7') 
+									or sub-service-id='6.4' or sub-service-id='6.41' or sub-service-id='6.43' 
+									or sub-service-id='6.44' or sub-service-id='6.49' or sub-service-id='6.5' 
+									or sub-service-id='6.52' or sub-service-id='6.53' or sub-service-id='6.58' 
+									or sub-service-id='6.59' or sub-service-id='6.61' or sub-service-id='6.62' 
+									or sub-service-id='6.67' or sub-service-id='6.68'}"> <name>{/vfi-name}</name> 
+									<neighbor foreach="{/neighbor}"> <address>{/neighbor/ip}</address> <pw-id>{/neighbor/vpn-id}</pw-id> 
+									<pw-class>{/pw-class}</pw-class> </neighbor> </vfi> -->
+							</bridge-domain>
+						</group>
+					</bridge>
+				</l2vpn>
+			</config>
+		</device>
+	</devices>
+</config-template>

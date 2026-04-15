@@ -1,0 +1,115 @@
+module l2vpn {
+    namespace "http://com/cisco/l2vpn";
+    prefix l2vpn;
+
+    import ietf-inet-types { prefix inet; }
+    import tailf-ncs { prefix ncs; }
+    import tailf-common { prefix tailf; }
+    import tfiber-common { prefix common; }
+    description
+      "L2VPN resource-facing service model.";
+
+    list l2vpn {
+        key "name device bri-dom-name";
+
+        uses ncs:service-data;
+        ncs:servicepoint "l2vpn";
+
+        description
+          "L2VPN service instances rendered to IOS XR device config.";
+
+        leaf name {
+            tailf:info "Service Name";
+            type string;
+        }
+
+        leaf device {
+            tailf:info "Target Device";
+            type leafref {
+                path "/ncs:devices/ncs:device/ncs:name";
+            }
+        }
+
+        leaf bri-dom-name {
+            tailf:info "Bridge domain name";
+            type string;
+        }
+
+        leaf sub-service-id {
+            tailf:info "Sub Service ID";
+            type common:sub-service-id;
+            mandatory true;
+        }
+
+        //Common varibles to all blocks1
+        leaf pw-class {
+            type string;
+        }
+
+        leaf bri-grp-name {
+            tailf:info "Bridge group name";
+            type string;
+        }
+
+        list neighbor {
+            key ip;
+            leaf ip {
+                tailf:info "Neighbor ip";
+                type inet:ip-address;
+            }
+            leaf vpn-id {
+                tailf:info "Neighbor vpn-id";
+                type uint64;
+            }
+        }
+
+        //l2vpn specific varibles
+        leaf cust-vlan {
+            when "starts-with(../sub-service-id,'2.') or starts-with(../sub-service-id,'5.')";
+            tailf:info "Customer Vlan";
+            type string;
+        }
+
+        //l2vpn-l2vpn-p2mp-pwhe specific varibles
+        leaf ecr-nei-ip {
+            when "starts-with(../sub-service-id,'6.7') or ../sub-service-id='6.4'
+                        or ../sub-service-id='6.41' or ../sub-service-id='6.43' or ../sub-service-id='6.44'
+                        or ../sub-service-id='6.49' or ../sub-service-id='6.5' or ../sub-service-id='6.52'
+                        or ../sub-service-id='6.53' or ../sub-service-id='6.58' or ../sub-service-id='6.59'
+                        or ../sub-service-id='6.61' or ../sub-service-id='6.62' or ../sub-service-id='6.67'
+                        or ../sub-service-id='6.68'";
+            //when "../sub-service-id = 'l2vpn-l2vpn-p2mp-pwhe'";
+            tailf:info "ecr neighbor ip";
+            type inet:ip-address;
+        }
+
+        leaf vfi-name {
+            when "starts-with(../sub-service-id,'6.7') or ../sub-service-id='6.4'
+                        or ../sub-service-id='6.41' or ../sub-service-id='6.43' or ../sub-service-id='6.44'
+                        or ../sub-service-id='6.49' or ../sub-service-id='6.5' or ../sub-service-id='6.52'
+                        or ../sub-service-id='6.53' or ../sub-service-id='6.58' or ../sub-service-id='6.59'
+                        or ../sub-service-id='6.61' or ../sub-service-id='6.62' or ../sub-service-id='6.67'
+                        or ../sub-service-id='6.68'";
+            //when "../sub-service-id = 'l2vpn-l2vpn-p2mp-pwhe'";
+            tailf:info "Vfi name";
+            type string;
+        }
+
+        list xconnect-list {
+            key "xconnect-group-name";
+            uses common:l2vpn-xconnect;
+        }
+
+        list interface-list {
+            key "interface-id";
+            uses common:l2vpn-interface;
+        }
+
+        list routed-interface-list {
+            key "interface-id";
+            uses common:l2vpn-interface;
+        }
+
+        //l2vpn-l2vpn-p2p-pwhe 's varibles are common to all sub modules
+    }
+}

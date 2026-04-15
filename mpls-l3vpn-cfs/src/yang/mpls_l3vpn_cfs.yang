@@ -1,0 +1,672 @@
+module mpls-l3vpn {
+    namespace "http://com.cisco/tfiber/mpls-l3vpn";
+    prefix ml3;
+
+    import ietf-inet-types { prefix inet; }
+    import tailf-ncs { prefix ncs; }
+    import tailf-common { prefix tailf; }
+    import tfiber-common { prefix tfibercommon; }
+    import tfiber-modules { prefix modules; }
+    import tailf-kicker { prefix kicker; }
+
+    description
+      "Customer-facing MPLS L3VPN service model.";
+
+    augment /ncs:services {
+        container rjil-actions {
+            tailf:action diffcheck {
+                tailf:actionpoint diffcheck;
+                input {
+                    uses kicker:action-input-params;
+                }
+                output {
+                }
+            }
+        }
+    }
+
+    list mpls-l3vpn {
+        description
+          "MPLS L3VPN CFS instances.";
+
+        key "service-id";
+        uses ncs:service-data;
+        ncs:servicepoint "mpls-l3vpn";
+
+        leaf service-id {
+            tailf:info "Service ID";
+            type tfibercommon:service-id;
+        }
+
+        leaf name {
+            tailf:info "Name of RFS";
+            type string;
+        }
+
+        leaf service-status {
+            type string;
+            default "in-progress";
+        }
+
+        list link {
+
+            //Circuit ID has been defined to track all circuit level vise.
+            key "circuit-id";
+            leaf circuit-id {
+                type tfibercommon:non-empty-string;
+            }
+
+            leaf sub-service-id {
+                tailf:info "Topology Number as per the CRD which has been mapped from CCM";
+                type tfibercommon:sub-service-id;
+                mandatory true;
+            }
+
+            leaf vpn-id {
+                tailf:info "VPN ID";
+                type uint64;
+            }
+            leaf site-id {
+                tailf:info "Site-ID";
+                type tfibercommon:non-empty-string;
+            }
+            leaf topology-name {
+                type string;
+            }
+
+            leaf managed {
+                type tfibercommon:managed-type;
+            }
+
+            //The routing protocol input is mandatory to let the user decide whether is bgp or static or ospf.
+            leaf routing-protocol {
+                type tfibercommon:routing-protocols;
+                mandatory true;
+            }
+
+            leaf is-mds {
+                tailf:info "IS MDS..?";
+                type enumeration {
+                    enum Yes;
+                    enum No;
+                }
+            }
+
+            leaf is-eds {
+                tailf:info "IS EDS..?";
+                type enumeration {
+                    enum Yes;
+                    enum No;
+                }
+            }
+
+            //The pe-type is to conveery whether it's single or dual topology. Based on which the configurations would change.
+            leaf pe-type {
+                tailf:info "PE-Type - Single or Dual";
+                type tfibercommon:pe-types;
+                mandatory true;
+            }
+
+            //START - Interface
+            list interface {
+                tailf:info "Configuration of Interfaces";
+                key "interface-id connected-device transaction-id";
+                leaf interface-id {
+                    tailf:info "Interface ID (Physical/logical: TenGig0/0/0; Gig0/0/0/0; BVI344)";
+                    type string;
+                    mandatory true;
+                }
+                leaf connected-device {
+                    tailf:info "Devices could be : AG1/CSS/ECR/DEMARC";
+                    type string;
+                    //leafref {
+                    //path "/ncs:devices/ncs:device/ncs:name";
+                    //}
+                }
+
+                leaf transaction-id {
+                    tailf:info "Transaction ID";
+                    type string;
+                }
+                ////WHEN CONDITION FOR CSS/ECR DEVICE ONLY.....
+                leaf device-mode {
+                    tailf:info "Interface type- primary/secondary";
+                    type enumeration {
+                        enum primary;
+                        enum secondary;
+                    }
+                }
+                leaf ip-type {
+                    tailf:info "ipv4/ipv6/both";
+                    type enumeration {
+                        enum ipv4;
+                        enum ipv6;
+                        enum both;
+                    }
+                    mandatory true;
+                }
+                leaf dual-homed {
+                    tailf:info "Dual Homed - true or false";
+                    type boolean;
+                    default true;
+                }
+                leaf interface-type {
+                    tailf:info "interface-type";
+                    type enumeration {
+                        enum interface-facing-demarc;
+                        enum interface-facing-other-nei;
+                    }
+                }
+                leaf bfd-required {
+                    tailf:info "BFD configuration required: yes/no";
+                    type tfibercommon:bfd-required;
+                }
+
+                leaf trunk-no {
+                    tailf:display-when "/modules:masters/modules:module[modules:sub-service-id=current()/../../sub-service-id]/modules:dual-homed='true'
+                                        and ((starts-with(../interface-id,'TenGig')) or (starts-with(../interface-id,'Gig')))";
+                    tailf:info "Trunk number";
+                    type uint32 {
+                        range "1..4294967295";
+                    }
+                }
+
+                list customer-vlan {
+                    key vlan-id;
+                    leaf vlan-id {
+                        tailf:info "Customer vlan<1-4094>;;IEEE 802.1Q VLAN ID";
+                        type uint32 {
+                            range "1..4094";
+                        }
+                    }
+                }
+                leaf desc {
+                    tailf:info "Description";
+                    type string;
+                }
+                leaf outer-vlan {
+                    tailf:info "outer vlan in Bundle Ether";
+                    type string;
+                }
+                leaf mtu {
+                    tailf:info "Mtu";
+                    type uint32;
+                }
+				leaf bundle-id {
+					tailf:info "bundle-id";
+					type uint32;
+				}
+                leaf mtu-load-required {
+                    tailf:info "MTU and Encapsulation required in BVI interface?";
+                    type tfibercommon:bfd-required;
+                }
+
+                leaf vrf-name {
+                    tailf:display-when "starts-with(../interface-id,'BDI') or starts-with(../interface-id,'BVI')";
+                    tailf:info "VRF Name";
+                    type string;
+                }
+                leaf ipv4-wan-address {
+                    tailf:display-when "starts-with(../interface-id,'BDI') or starts-with(../interface-id,'BVI')";
+                    tailf:info "IPV4 Address";
+                    type string;
+                }
+
+                leaf ipv6-wan-address {
+                    tailf:display-when "starts-with(../interface-id,'BDI') or starts-with(../interface-id,'BVI')";
+                    tailf:info "IPV6 Address";
+                    type string;
+                }
+
+                leaf ipv4-address {
+                    tailf:info "IPV4 Address";
+                    type string;
+                }
+
+                leaf ipv6-address {
+                    tailf:info "IPV6 Address";
+                    type string;
+                }
+                //1 for sip and 3 for ipcentrex
+                container vrrp-configs {
+                    when "(starts-with(../../sub-service-id,'1.') or starts-with(../../sub-service-id,'3.'))
+                                        and starts-with(../interface-id,'BDI')";
+                    leaf group-no {
+                        tailf:info "Group number";
+                        type uint32;
+                    }
+                    leaf vip-ipv4 {
+                        when "../../ip-type='ipv4' or ../../ip-type='both'";
+                        tailf:info "VIP Primary";
+                        type inet:ip-address;
+                    }
+
+                    leaf ipv6-address1 {
+                        when "../../ip-type='ipv6' or ../../ip-type='both'";
+                        tailf:info "IPV6 address";
+                        type inet:ip-address;
+                    }
+                    leaf ipv6-address2 {
+                        when "../../ip-type='ipv6' or ../../ip-type='both'";
+                        tailf:info "IPv6 address without mask";
+                        type string;
+                    }
+                }
+
+                list service-instance-no {
+                    //when "((starts-with(../interface-id,'TenGig')) or (starts-with(../interface-id,'Gig')))";
+                    tailf:info "Service Instance number";
+                    key inst-no;
+                    leaf inst-no {
+                        type uint32 {
+                            range "1..4294967295";
+                        }
+                    }
+
+                    leaf raps-vlan {
+                        tailf:info "RAPS VLAN";
+                        type uint32 {
+                            range "1..4294967295";
+                        }
+                    }
+
+                    leaf nei-ip {
+                        tailf:info "nei ip address";
+                        type string;
+                    }
+
+                    leaf vpn-id {
+                        tailf:info "VC ID / VPN-ID";
+                        type uint32;
+                    }
+                }
+				leaf service-policy-name {
+					tailf:info "Service Instance Policy Name For CCTV MVPN";
+					type string;
+				}
+            }
+            //End of Interface
+
+            //START of PHEW-Device-Parameters - AG2 Device
+            //Check CCM Parameter whether its hub or spoke and then apply respective paramemter ==>But based on the input parameters below its not required to check as all are common.
+            list phwe {
+                key "ag2-device transaction-id";
+                leaf ag2-device {
+                    type string;
+                    //leafref {
+                    //path "/ncs:devices/ncs:device/ncs:name";
+                    //}
+                }
+
+                leaf transaction-id {
+                    tailf:info "Transaction ID";
+                    type string;
+                }
+
+                leaf ip-type {
+                    tailf:info "ipv4/ipv6/both";
+                    type tfibercommon:non-empty-string;
+                    mandatory true;
+                }
+
+                //Check if this needs to be part of interfaces.
+                list bvi-config {
+
+                    key bvi-no;
+
+                    leaf bvi-no {
+                        tailf:info "BVI No";
+                        type uint32 {
+                            range "1..4294967295";
+                        }
+                    }
+
+                    leaf vrf-name {
+                        tailf:info "VRF is unique or the same for all services";
+                        type string;
+                    }
+
+                    leaf bvi-ip-addr {
+                        tailf:info "BVI IP address with mask value";
+                        type inet:ip-address;
+                    }
+                }
+
+                container routing-protocol {
+                    leaf ce-intf-ip {
+                        tailf:info "BGP CE intf";
+                        type string;
+                    }
+
+                    leaf cust-lan-pool {
+                        tailf:info "Customer Lan Pool";
+                        type string;
+                        //uint32 {
+                        //range "1..4294967295";
+                        //}
+                    }
+                }
+            }
+            //END of PHEW-Device-Parameters
+
+            //L2VPN Configs required for AG2 Device Config - PWID HAS BEEN REPLACED BY VPN-ID
+            list l2vpn {
+                key "name device bri-dom-name";
+                leaf name {
+                    type string;
+                }
+
+                // may replace this with other ways of refering to the devices.
+                leaf device {
+                    type string;
+                    //leafref {
+                    //path "/ncs:devices/ncs:device/ncs:name";
+                    //}
+                }
+
+                leaf bri-dom-name {
+                    tailf:info "Bridge domain name";
+                    type string;
+                }
+
+                //Common varibles to all blocks1
+                leaf pw-class {
+                    type string;
+                }
+
+                leaf bri-grp-name {
+                    tailf:info "Bridge group name";
+                    type string;
+                }
+
+                list neighbor {
+                    key ip;
+                    leaf ip {
+                        tailf:info "Neighbor ip";
+                        type string;
+                    }
+                    leaf vpn-id {
+                        tailf:info "Neighbor vpn-id";
+                        type uint64;
+                    }
+                }
+
+                //l2vpn specific varibles
+                leaf cust-vlan {
+                    when "starts-with(../../sub-service-id,'2.')";
+                    tailf:info "Customer Vlan";
+                    type string;
+                }
+
+                //l2vpn-l2vpn-p2mp-pwhe specific varibles
+                leaf ecr-nei-ip {
+                    when "starts-with(../../sub-service-id,'6.7') or ../../sub-service-id='6.4'
+                                        or ../../sub-service-id='6.41' or ../../sub-service-id='6.43'
+                                        or ../../sub-service-id='6.44' or ../../sub-service-id='6.49'
+                                        or ../../sub-service-id='6.5' or ../../sub-service-id='6.52' or
+                                        ../../sub-service-id='6.53' or ../../sub-service-id='6.58' or
+                                        ../../sub-service-id='6.59' or ../../sub-service-id='6.61' or
+                                        ../../sub-service-id='6.62' or ../../sub-service-id='6.67' or
+                                        ../../sub-service-id='6.68'";
+                    //when "../../sub-service-id = 'l2vpn-l2vpn-p2mp-pwhe'";
+                    tailf:info "ecr neighbor ip";
+                    type string;
+                }
+
+                list interface-list {
+                    key "interface-id";
+                    uses tfibercommon:l2vpn-interface;
+                }
+
+                list routed-interface-list {
+                    key "interface-id";
+                    uses tfibercommon:l2vpn-interface;
+                }
+            }
+            //BGP Configuration for XE/XR devices
+            list bgp {
+                key "device bgp-id provider-as-no transaction-id";
+
+                leaf device {
+                    type string;
+                }
+                uses tfibercommon:routing-common;
+                uses tfibercommon:routing-bgp;
+            }
+            //End Of BGP Configuration
+
+            //Start of STATIC-XE Configuration
+            list static {
+                key "device bgp-id provider-as-no transaction-id";
+                // may replace this with other ways of refering to the devices.
+                leaf device {
+                    type string;
+                }
+
+                uses tfibercommon:routing-common;
+                uses tfibercommon:routing-static;
+            }
+
+            //ALL DEVICES
+            container qos {
+                tailf:info "QoS configuration-flat/hierarchical";
+            }
+
+            //The below container is required for extended device connected to AG1
+            list ag1-l2-ext {
+                key "device-name xconnect-name transaction-id";
+                leaf device-name {
+                    type string;
+                    //leafref {
+                    //path "/ncs:devices/ncs:device/ncs:name";
+                    //}
+                }
+                leaf xconnect-name {
+                    tailf:info "xconnect-name";
+                    type string;
+                }
+
+                leaf transaction-id {
+                    tailf:info "Transaction ID";
+                    type string;
+                }
+
+                leaf vpn-id {
+                    tailf:info "VPN ID";
+                    type int32;
+                }
+                list address-list {
+                    key nei-ip;
+
+                    leaf nei-ip {
+                        tailf:info "Neighbour Ipv4";
+                        type inet:ipv4-address;
+                    }
+                }
+            }
+
+            list prefix-set-list {
+                key "device name transaction-id";
+                uses tfibercommon:prefix-set;
+            }
+			
+	    list route-map-list {
+                key "device name sequence transaction-id";
+                uses tfibercommon:route-map;
+            }
+
+            list route-policy-list {
+                key "device name transaction-id";
+                uses tfibercommon:route-policy;
+            }
+			
+			list ospf {
+                key "device vrf-name transaction-id";
+                uses tfibercommon:ospf;
+            }
+
+            //ALL DEVICES
+            list demarc {
+                //when "/modules:masters/modules:module[modules:sub-service-id=current()/../sub-service-id]/modules:with-eds='yes'";
+                key "device customer-vlan-1";
+                uses tfibercommon:demarc;
+            }
+
+            //AG1/ECR/CSS Device. Primary and Secondary is required for this case.
+            list erps-config {
+               // when "/modules:masters/modules:module[modules:sub-service-id=current()/../sub-service-id]/modules:dual-homed='true'";
+                key "device ring-no transaction-id";
+                uses tfibercommon:erps-config;
+            }
+            list qos-config {
+                key "device qos-name transaction-id";
+                leaf device {
+                    type string;
+                }
+                leaf qos-name {
+                    type tfibercommon:qos-type;
+                }
+
+                leaf transaction-id {
+                    tailf:info "Transaction ID";
+                    type string;
+                }
+
+                uses tfibercommon:qos;
+            }
+
+            list l3vpn-static-xr {
+                key vrf-name;
+                leaf vrf-name {
+                    type string;
+                }
+                leaf cust-lan-pool {
+                    type string;
+                }
+                leaf bvi-nei-address-family {
+                    type string;
+                }
+                leaf bvi-nei-ip {
+                    type inet:ip-address;
+                }
+                leaf rd {
+                    type string;
+                }
+            }
+
+            list prefix-set-and-route-policy {
+                tailf:info "Please select device";
+                key deviceName;
+                leaf deviceName {
+                    tailf:info "Device";
+                    type string;
+                    //leafref {
+                    //path "/ncs:devices/ncs:device/ncs:name";
+                    //}
+                }
+                uses tfibercommon:prefix-set-and-route-policy;
+            }
+            //L2VFI Config is requred only for device  type - IOSXR
+            list route-policy-pass-all {
+                key "route-policy-name device-name transaction-id";
+                leaf route-policy-name {
+                    type string;
+                }
+                leaf device-name {
+                    type string;
+                    //leafref {
+                    //path "/ncs:devices/ncs:device/ncs:name";
+                    //}
+                }
+
+                leaf transaction-id {
+                    tailf:info "Transaction ID";
+                    type string;
+                }
+            }
+
+            //L2VFI Config is requred only for device  type - ECR-CSS
+            list l2-vfi {
+                key "vfi-name device-name transaction-id";
+                leaf vfi-name {
+                    type string;
+                }
+                leaf device-name {
+                    tailf:info "Aggregation Device";
+                    type string;
+                    //leafref {
+                    //path "/ncs:devices/ncs:device/ncs:name";
+                    //}
+                }
+
+                leaf transaction-id {
+                    tailf:info "Transaction ID";
+                    type string;
+                }
+
+                leaf vpn-id {
+                    type uint32;
+                }
+				leaf vlan-cust {
+				  type uint32;
+				}
+				leaf nei-ag2-ip {
+					type inet:ipv4-address;
+				}
+				leaf nei-ag2-ip2 {
+					type inet:ipv4-address;
+				}
+				leaf no-split-horizon {
+					type enumeration {
+						enum true;
+						enum false;
+					}
+					  default false;
+					 }
+				leaf no-split-horizon2 {
+					type enumeration {
+						enum true;
+						enum false;
+					}
+					  default false;
+					 }	 
+				leaf nei-ag2-vcid {
+					type string;
+				}
+				leaf nei-ag2-vcid2 {
+					type string;
+				}
+				leaf vfi-neighbor-router-id {
+					type string;
+				}
+            }
+            //END - L2VFI Parameters 
+
+            //VRF Definitions required only for - AG2 DEVICE - Actual PE device
+            //container vrf-definitions{
+
+            list vrf-definitions {
+                description "VRF Definitions";
+                key "device vrf-name transaction-id";
+                uses tfibercommon:vrf-definitions;
+            }
+            list bgp-config {
+                description "BGP Configuration";
+                key "device vrf-name transaction-id";
+                uses tfibercommon:bgp-config;
+            }
+            list ip-route {
+                description "IP ROUTE";
+                key "device vrf-name transaction-id";
+                uses tfibercommon:ip-route;
+            }
+            list interface-ill {
+                description "INTERFACE ILL";
+                key "device interface-id transaction-id";
+                uses tfibercommon:interface-ill;
+            }
+        }
+        //}
+        //}	  
+    }
+}

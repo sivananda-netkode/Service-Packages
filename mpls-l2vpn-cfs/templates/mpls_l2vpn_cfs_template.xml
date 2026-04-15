@@ -1,0 +1,73 @@
+<config-template servicepoint="mpls-l2vpn"
+    xmlns="http://tail-f.com/ns/config/1.0">
+    <devices xmlns="http://tail-f.com/ns/ncs">
+        <device>
+            <name>{device}</name>
+            <config if-ned-id="cisco-ios-xr-cli">
+                <l2vpn xmlns="http://tail-f.com/ned/cisco-ios-xr" operation="merge">
+
+                    <!-- PW CLASS -->
+                    <pw-class>
+                        <name>{name}</name>
+                        <encapsulation>
+                            <mpls/>
+                        </encapsulation>
+                    </pw-class>
+
+                    <!-- XCONNECT CONFIG -->
+                    <xconnect foreach="{xconnect-list}">
+                        <group>
+                            <name>{xconnect-group-name}</name>
+                            <p2p>
+                                <name>{p2p-name}</name>
+                                <interface foreach="{p2p-interface-list}">
+                                    <name>{interface-id}</name>
+                                </interface>
+                                <neighbor foreach="{p2p-neighbor-list}">
+                                    <address>{nei-ip}</address>
+                                    <pw-id>{vpn-id}</pw-id>
+
+                                    <!-- FIXED -->
+                                    <pw-class>{name}</pw-class>
+                                </neighbor>
+                            </p2p>
+                        </group>
+                    </xconnect>
+
+                    <!-- BRIDGE DOMAIN CONFIG -->
+                    <bridge>
+                        <group>
+                            <group-name>{bri-grp-name}</group-name>
+                            <bridge-domain>
+                                <bridge-domain-name>{bri-dom-name}</bridge-domain-name>
+                                <mtu>9100</mtu>
+                                <!-- CONDITION -->
+                                <neighbor
+                                    when="{starts-with(sub-service-id,'2.') or starts-with(sub-service-id,'5.')}"
+                                    foreach="{neighbor}">
+                                    <address>{ip}</address>
+                                    <pw-id>{vpn-id}</pw-id>
+
+                                    <!-- FIXED -->
+                                    <pw-class>{name}</pw-class>
+                                </neighbor>
+
+                                <!-- INTERFACES -->
+                                <interface foreach="{interface-list}">
+                                    <name>{interface-id}</name>
+                                </interface>
+
+                                <!-- ROUTED -->
+                                <routed>
+                                    <interface foreach="{routed-interface-list}">
+                                        <name>{interface-id}</name>
+                                    </interface>
+                                </routed>
+                            </bridge-domain>
+                        </group>
+                    </bridge>
+                </l2vpn>
+            </config>
+        </device>
+    </devices>
+</config-template>

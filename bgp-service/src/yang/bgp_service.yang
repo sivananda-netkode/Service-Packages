@@ -1,0 +1,38 @@
+module bgp {
+    namespace "http://com/cisco/bgp";
+    prefix bgp;
+
+    import tailf-ncs { prefix ncs; }
+    import tfiber-common { prefix common; }
+    import tailf-common { prefix tailf; }
+
+    description
+      "Template-based BGP service model for NSO.";
+
+    list bgp {
+        key "device vrf-name transaction-id";
+
+        uses ncs:service-data;
+        ncs:servicepoint "bgp";
+
+        description
+          "BGP service instances mapped through the bgp template.";
+
+        leaf service-id {
+            tailf:info "Service ID";
+            type common:service-id;
+        }
+
+        leaf sub-service-id {
+            tailf:info "Sub Service ID";
+            type common:sub-service-id;
+        }
+
+        leaf circuit-id {
+            tailf:info "Circuit ID";
+            type common:non-empty-string;
+        }
+
+        uses common:bgp-config;
+    }
+}

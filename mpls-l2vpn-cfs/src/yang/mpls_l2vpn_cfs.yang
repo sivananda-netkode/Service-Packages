@@ -1,0 +1,243 @@
+module mpls-l2vpn {
+    namespace "http://com/cisco/tfiber/mplsl2vpncfs";
+    prefix mpls-l2vpn-cfs;
+
+    import ietf-inet-types { prefix inet; }
+    import tailf-ncs { prefix ncs; }
+    import tailf-common { prefix tailf; }
+    import tfiber-common { prefix common; }
+    import tfiber-modules { prefix modules; }
+
+    list mpls-l2vpn {
+        key service-id;
+
+        uses ncs:service-data;
+        ncs:servicepoint "mpls-l2vpn";
+
+        leaf service-id {
+            tailf:info "Service Order Id";
+            type common:service-id;
+            mandatory true;
+        }
+
+        leaf name {
+            tailf:info "Name of RFS";
+            type string;
+        }
+
+        leaf dual-homed {
+            tailf:info "Is service dual-homed?";
+            type enumeration {
+                enum dual;
+                enum single;
+            }
+            default dual;
+        }
+
+        leaf with-eds {
+            tailf:info "Is demarc present?";
+            type enumeration {
+                enum yes;
+                enum no;
+            }
+            default yes;
+        }
+
+        list link {
+            key "circuit-id";
+
+            leaf circuit-id {
+                tailf:info "Circuit Identifier";
+                type string;
+            }
+
+            leaf sub-service-id {
+                tailf:info "Topology Number";
+                type string;
+                mandatory true;
+            }
+
+            leaf vpn-id {
+                tailf:info "VPN Identifier";
+                type uint64;
+            }
+
+            leaf site-id {
+                tailf:info "Site Identifier";
+                type string;
+            }
+
+            leaf topology-name {
+                tailf:info "Topology Name";
+                type string;
+            }
+
+            leaf managed {
+                tailf:info "Managed Service?";
+                type boolean;
+            }
+
+            list l2vpn-pw {
+                key "device transaction-id";
+
+                leaf topology {
+                    tailf:info "VPN Type";
+                    type enumeration {
+                        enum P2MP;
+                        enum P2P;
+                    }
+                    default P2MP;
+                }
+
+                leaf device {
+                    tailf:info "Device Name";
+                    type leafref {
+                        path "/ncs:devices/ncs:device/ncs:name";
+                    }
+                }
+
+                leaf transaction-id {
+                    tailf:info "Transaction ID";
+                    type string;
+                }
+
+                leaf device-mode {
+                    tailf:info "Device Mode";
+                    type common:device-modes;
+                }
+
+                /* FIX: Prevent both P2P and P2MP together */
+                choice vpn-type {
+                    case p2mp {
+                        uses common:l2vpn-p2mp;
+                    }
+                    case p2p {
+                        uses common:l2vpn-p2p;
+                    }
+                }
+
+                list xconnect-list {
+                    key "xconnect-group-name";
+                    uses common:l2vpn-xconnect;
+                }
+            }
+
+            list ag1-l2-ext {
+                key "device-name xconnect-name transaction-id";
+
+                leaf device-name {
+                    type leafref {
+                        path "/ncs:devices/ncs:device/ncs:name";
+                    }
+                }
+
+                leaf xconnect-name { type string; }
+                leaf transaction-id { type string; }
+                leaf vpn-id { type int32; }
+
+                list address-list {
+                    key nei-ip;
+                    leaf nei-ip {
+                        type inet:ipv4-address;
+                    }
+                }
+            }
+
+            list l2-vfi {
+                key "vfi-name device-name transaction-id";
+
+                leaf vfi-name { type string; }
+
+                leaf device-name {
+                    type leafref {
+                        path "/ncs:devices/ncs:device/ncs:name";
+                    }
+                }
+
+                leaf transaction-id { type string; }
+                leaf vpn-id { type uint32; }
+                leaf vlan-cust { type uint32; }
+                leaf nei-ag2-ip { type inet:ipv4-address; }
+                leaf nei-ag2-ip2 { type inet:ipv4-address; }
+
+                leaf no-split-horizon {
+                    type boolean;
+                    default false;
+                }
+
+                leaf no-split-horizon2 {
+                    type boolean;
+                    default false;
+                }
+
+                leaf nei-ag2-vcid { type string; }
+                leaf nei-ag2-vcid2 { type string; }
+
+                list neighbour-ip {
+                    key nei-ip;
+                    leaf nei-ip {
+                        type inet:ipv4-address;
+                    }
+                }
+            }
+
+            list erps-config {
+                key "device ring-no transaction-id";
+
+                leaf device {
+                    type leafref {
+                        path "/ncs:devices/ncs:device/ncs:name";
+                    }
+                }
+
+                uses common:erps-config;
+            }
+
+            list qos-config {
+                key "device qos-name transaction-id";
+
+                leaf device {
+                    type leafref {
+                        path "/ncs:devices/ncs:device/ncs:name";
+                    }
+                }
+
+                leaf qos-name { type common:qos-type; }
+                leaf transaction-id { type string; }
+
+                uses common:qos;
+            }
+
+            list demarc {
+                key "device customer-vlan-1";
+
+                leaf device {
+                    type leafref {
+                        path "/ncs:devices/ncs:device/ncs:name";
+                    }
+                }
+
+                uses common:demarc;
+            }
+
+            list interface {
+                key "interface-id connected-device transaction-id";
+                uses common:interface-common;
+                uses common:interface-logical;
+                uses common:interface-vrrp;
+            }
+
+            list interface-ill {
+                key "device interface-id transaction-id";
+
+                leaf device {
+                    type leafref {
+                        path "/ncs:devices/ncs:device/ncs:name";
+                    }
+                }
+
+                uses common:interface-ill;
+            }
+        }
+    }
+}

@@ -1,0 +1,9 @@
+<ncs-package xmlns="http://tail-f.com/ns/ncs-packages">
+  <name>bgp</name>
+  <package-version>1.0</package-version>
+  <description>Template-based BGP service package</description>
+  <ncs-min-version>6.4</ncs-min-version>
+  <required-package>
+    <name>tfiber-common</name>
+  </required-package>
+</ncs-package>

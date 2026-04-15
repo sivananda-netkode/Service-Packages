@@ -1,0 +1,19 @@
+<ncs-package xmlns="http://tail-f.com/ns/ncs-packages">
+
+  <name>mpls-l3vpn</name>
+  <package-version>1.4.0</package-version>
+  <description>MPLS L3VPN RFS service (NSO 6.4 compatible)</description>
+
+  <!-- Mandatory for NSO 6.x -->
+  <ncs-min-version>6.0</ncs-min-version>
+
+  <!-- Component (only if Java is used) -->
+  <component>
+    <name>mpls-l3vpn-service</name>
+
+    <callback>
+      <java-class-name>com.cisco.mpls.l3vpn.RFSSkeleton</java-class-name>
+    </callback>
+  </component>
+
+</ncs-package>

@@ -1,0 +1,581 @@
+<config-template xmlns="http://tail-f.com/ns/config/1.0"
+	servicepoint="mpls-l3vpn">
+	<services xmlns="http://tail-f.com/ns/ncs">
+		<l3vpn xmlns="http://com.cisco/tfiber/l3vpn">
+					<service-id>{service-id}</service-id>
+					<?foreach {link}?>
+					<link>
+						<circuit-id>{circuit-id}</circuit-id>
+						<sub-service-id>{sub-service-id}</sub-service-id>
+						<routing-protocol>{routing-protocol}</routing-protocol>
+						<pe-type>{pe-type}</pe-type>
+						
+						<?foreach {prefix-set-list}?>
+						<prefix-set-list>   
+							<device>{device}</device>
+							<name>{name}</name>
+							<transaction-id>{transaction-id}</transaction-id>
+							<device-mode>{device-mode}</device-mode>
+							<ip-type>{ip-type}</ip-type>
+							<!-- <value>{value}</value> -->
+							<value>
+								<ip-pool>{value/ip-pool}</ip-pool>
+							</value>
+							<cust-pref-name-ipv4>{cust-pref-name-ipv4}</cust-pref-name-ipv4>
+		                    <cust-pref-name-ipv6>{cust-pref-name-ipv6}</cust-pref-name-ipv6>
+							<!--
+							<seq-no1>{seq-no1}</seq-no1>
+							<seq-no2>{seq-no2}</seq-no2>
+							<seq-no3>{seq-no3}</seq-no3>
+							<ipv4-pool1>{ipv4-pool1}</ipv4-pool1>
+							<ipv4-pool2>{ipv4-pool2}</ipv4-pool2>
+							<ipv4-pool3>{ipv4-pool3}</ipv4-pool3>
+							<ipv6-pool1>{ipv6-pool1}</ipv6-pool1>
+							<ipv6-pool2>{ipv6-pool2}</ipv6-pool2>
+							<ipv6-pool3>{ipv6-pool3}</ipv6-pool3> -->
+							<?foreach {ipv4-prefix-seq-list}?>
+							  <ipv4-prefix-seq-list>
+								<name>{name}</name>
+								<seq-no>{seq-no}</seq-no>
+								<ip-pool>{ip-pool}</ip-pool>
+							  </ipv4-prefix-seq-list>
+							<?end?>
+							<ipv6-prefix-seq-list foreach="{ipv6-prefix-seq-list}">
+								<name>{name}</name>
+								<seq-no>{seq-no}</seq-no>
+								<ip-pool>{ip-pool}</ip-pool>
+							</ipv6-prefix-seq-list>						
+							<ipv4-prefix-name-default>{ipv4-prefix-name-default}</ipv4-prefix-name-default>
+							<ipv4-seq-no-default>{ipv4-seq-no-default}</ipv4-seq-no-default>
+							<ipv6-prefix-name-default>{ipv6-prefix-name-default}</ipv6-prefix-name-default>
+							<ipv6-seq-no-default>{ipv6-seq-no-default}</ipv6-seq-no-default>
+						</prefix-set-list>
+						<?end?>
+						
+						<?foreach {route-map-list}?>
+						<route-map-list>
+							<device>{device}</device>
+							<name>{name}</name>
+							<sequence>{sequence}</sequence>
+							<transaction-id>{transaction-id}</transaction-id>
+							<device-mode>{device-mode}</device-mode>
+							<ip-type>{ip-type}</ip-type>					
+							<operation>{operation}</operation>
+							<prefix-list-ipv4>{prefix-list-ipv4}</prefix-list-ipv4>
+							<prefix-list-ipv6>{prefix-list-ipv6}</prefix-list-ipv6>
+							<local-preference>{local-preference}</local-preference>
+						</route-map-list>
+						<?end?> 
+						
+						<?foreach {route-policy-list}?>
+						<route-policy-list>
+							<device>{device}</device>
+							<name>{name}</name>
+							<transaction-id>{transaction-id}</transaction-id>
+							<device-mode>{device-mode}</device-mode>
+							<value>{value}</value>
+						</route-policy-list>
+						<?end?>
+						
+                        <?foreach {bgp}?>
+						<bgp when="{../routing-protocol='bgp'}">
+							<device>{device}</device>
+							<bgp-id>{bgp-id}</bgp-id>
+							<provider-as-no>{provider-as-no}</provider-as-no>
+							<transaction-id>{transaction-id}</transaction-id>
+							<ip-type>{ip-type}</ip-type>
+							<bfd-required>{bfd-required}</bfd-required>
+							<vrf-name>{vrf-name}</vrf-name>
+							<rd>{rd}</rd>
+							<remote-as-no>{remote-as-no}</remote-as-no>
+                            <?foreach {neighbour-ipv4-address-list}?>
+							<neighbour-ipv4-address-list>
+								<ip-address>{ip-address}</ip-address>
+								<description>{description}</description>
+							</neighbour-ipv4-address-list>
+                            <?end?>
+                            <?foreach {neighbour-ipv6-address-list}?>
+							<neighbour-ipv6-address-list>
+								<ip-address>{ip-address}</ip-address>
+								<description>{description}</description>
+							</neighbour-ipv6-address-list>
+                            <?end?>
+							<route-policy-ipv4>{route-policy-ipv4}</route-policy-ipv4>
+							<route-policy-ipv4-out>{route-policy-ipv4-out}</route-policy-ipv4-out>
+							<route-policy-ipv6>{route-policy-ipv6}</route-policy-ipv6>
+							<cust-as-no>{cust-as-no}</cust-as-no>
+							<import-path-required>{import-path-required}</import-path-required>
+							<route-map-ipv4>{route-map-ipv4}</route-map-ipv4>
+							<route-map-ipv6>{route-map-ipv6}</route-map-ipv6>
+							<customer-ipv4-address>{customer-ipv4-address}</customer-ipv4-address>
+							<customer-ipv4-address1>{customer-ipv4-address1}</customer-ipv4-address1>
+							<customer-ipv6-address>{customer-ipv6-address}</customer-ipv6-address>
+							<password>{password}</password>
+<!-- Added for ZCR-HUB requirement Nikhil 07-08-2023 -->
+							<neighbour-group-name-ipv4>{neighbour-group-name-ipv4}</neighbour-group-name-ipv4>
+							<neighbour-group-desc-ipv4>{neighbour-group-desc-ipv4}</neighbour-group-desc-ipv4>
+<!-- Added for MVPN (CCTV) 12-09-2023 -->
+							<cust-rp-address>{cust-rp-address}</cust-rp-address>
+							<bdi-name>{bdi-name}</bdi-name>
+						</bgp>
+                        <?end?>
+                        
+                        <?foreach {static}?>
+						<static when="{../routing-protocol='static'}">
+							<device>{device}</device>
+							<bgp-id>{bgp-id}</bgp-id>
+							<provider-as-no>{provider-as-no}</provider-as-no>
+							<transaction-id>{transaction-id}</transaction-id>
+							<ip-type>{ip-type}</ip-type>
+							<bfd-required>{bfd-required}</bfd-required>
+							<vrf-name>{vrf-name}</vrf-name>
+							<rd>{rd}</rd>
+							<route-map-ipv4>{route-map-ipv4}</route-map-ipv4>
+							<route-map-ipv6>{route-map-ipv6}</route-map-ipv6>
+							<customer-ipv4-address>{customer-ipv4-address}</customer-ipv4-address>
+							<customer-ipv6-address>{customer-ipv6-address}</customer-ipv6-address>
+							<customer-lan-pool-ipv4 foreach="{customer-lan-pool-ipv4}">
+								<ip>{ip}</ip>
+							</customer-lan-pool-ipv4>
+							<customer-lan-pool-ipv6 foreach="{customer-lan-pool-ipv6}">
+								<ip>{ip}</ip>
+							</customer-lan-pool-ipv6>
+							<lan-pool-subnet-ipv4>{lan-pool-subnet-ipv4}</lan-pool-subnet-ipv4>
+							<vlan-facing-cust>{vlan-facing-cust}</vlan-facing-cust>
+							<lan-pool-subnet-ipv6>{lan-pool-subnet-ipv6}</lan-pool-subnet-ipv6>
+							<route-policy-ipv4>{route-policy-ipv4}</route-policy-ipv4>
+							<route-policy-ipv6>{route-policy-ipv6}</route-policy-ipv6>
+						</static>
+                        <?end?>
+						
+						<?foreach {ospf}?>
+                        <ospf when="{../routing-protocol='ospf' or ../routing-protocol='ospfv3'}">
+                            <device>{device}</device>
+                            <vrf-name>{vrf-name}</vrf-name>
+                            <transaction-id>{transaction-id}</transaction-id>
+                            <bgp-id>{bgp-id}</bgp-id>
+                            <routing-protocol>{../routing-protocol}</routing-protocol>
+                            <ip-type>{ip-type}</ip-type>
+                            <route-policy-ipv4>{route-policy-ipv4}</route-policy-ipv4>
+                            <route-policy-ipv6>{route-policy-ipv6}</route-policy-ipv6>
+							<redistribute-static-required>{redistribute-static-required}</redistribute-static-required>
+                            <route-map-ipv4>{route-map-ipv4}</route-map-ipv4>
+                            <route-map-ipv6>{route-map-ipv6}</route-map-ipv6>
+                            <ospf-process-id>{ospf-process-id}</ospf-process-id>
+                            <network>{network}</network>
+							<rd>{rd}</rd>
+                            <ospf-subnet>{ospf-subnet}</ospf-subnet>
+                            <ospf-area-id>{ospf-area-id}</ospf-area-id>
+                            <router-id>{router-id}</router-id>
+                            <Gig-interface-id>{Gig-interface-id}</Gig-interface-id>
+                            <minimum-interval>{minimum-interval}</minimum-interval>
+                            <multiplier>{multiplier}</multiplier>
+                            <cost>{cost}</cost>
+							<redistribute-bgp-required>{redistribute-bgp-required}</redistribute-bgp-required>
+							<bfd-required>{bfd-required}</bfd-required>
+							<interface-name>{interface-name}</interface-name>
+                        </ospf>
+                        <?end?>
+
+                        <?foreach {route-policy-pass-all}?>
+						<route-policy-pass-all>
+							<route-policy-name>{route-policy-name}</route-policy-name>
+							<device-name>{device-name}</device-name>
+							<transaction-id>{transaction-id}</transaction-id>
+						</route-policy-pass-all>
+                        <?end?>
+						<!-- L2VFI -->
+						<?foreach {l2-vfi}?>
+						<l2-vfi>
+							<vfi-name>{vfi-name}</vfi-name>
+							<device-name>{device-name}</device-name>
+							<transaction-id>{transaction-id}</transaction-id>
+							<vpn-id>{vpn-id}</vpn-id>
+							<vlan-cust>{vlan-cust}</vlan-cust>
+							<nei-ag2-ip>{nei-ag2-ip}</nei-ag2-ip>
+							<nei-ag2-ip2>{nei-ag2-ip2}</nei-ag2-ip2>
+							<no-split-horizon>{no-split-horizon}</no-split-horizon>
+							<no-split-horizon2>{no-split-horizon2}</no-split-horizon2>
+							<nei-ag2-vcid>{nei-ag2-vcid}</nei-ag2-vcid>
+							<nei-ag2-vcid2>{nei-ag2-vcid2}</nei-ag2-vcid2>
+							<vfi-neighbor-router-id>{vfi-neighbor-router-id}</vfi-neighbor-router-id>
+						</l2-vfi>
+						<?end?>
+
+						<!-- ag1-l2-ext -->
+						<?foreach {ag1-l2-ext}?>
+						<ag1-l2-ext>
+							<device-name>{device-name}</device-name>
+							<vrf-name>{xconnect-name}</vrf-name>
+							<transaction-id>{transaction-id}</transaction-id>
+							<vpn-id>{vpn-id}</vpn-id>
+							<address-list foreach="{address-list}">
+								<nei-ip>{nei-ip}</nei-ip>
+							</address-list>
+						</ag1-l2-ext>
+						<?end?>
+						<!-- ag1-l2-ext -->
+
+						<?foreach {vrf-definitions}?>
+						<vrf-definitions>
+							<device>{device}</device>
+							<vrf-name>{vrf-name}</vrf-name>
+							<transaction-id>{transaction-id}</transaction-id>
+							<address-family>{address-family}</address-family>
+							<rd>{rd}</rd>
+							<rt-export>
+								<rt>{rt-export/rt}</rt>
+							</rt-export>
+							<rt-import>
+								<rt>{rt-import/rt}</rt>
+							</rt-import>
+							<rt-export-ipv6>
+								<rt>{rt-export-ipv6/rt}</rt>
+							</rt-export-ipv6>
+							<rt-import-ipv6>
+								<rt>{rt-import-ipv6/rt}</rt>
+							</rt-import-ipv6>
+							<vrf-description>{vrf-description}</vrf-description>
+						</vrf-definitions>
+						<?end?>
+
+						<!-- L2VPN -->
+						<?foreach {l2vpn}?>
+						<l2vpn>
+							<name>{name}</name>
+							<device>{device}</device>
+							<bri-dom-name>{bri-dom-name}</bri-dom-name>
+							<pw-class>{pw-class}</pw-class>
+							<bri-grp-name>{bri-grp-name}</bri-grp-name>
+							<neighbor foreach="{neighbor}">
+								<ip>{ip}</ip>
+								<vpn-id>{vpn-id}</vpn-id>
+							</neighbor>
+							<cust-vlan>{cust-vlan}</cust-vlan>
+							<ecr-nei-ip>{ecr-nei-ip}</ecr-nei-ip>
+							<!-- Phase 2 start -->
+							<interface-list foreach="{interface-list}">
+								<interface-id>{interface-id}</interface-id>
+							</interface-list>
+							<routed-interface-list foreach="{routed-interface-list}">
+								<interface-id>{interface-id}</interface-id>
+							</routed-interface-list>
+							<!-- Phase 2 end -->
+						</l2vpn>
+						<?end?>
+
+						<!-- T-FIBER-Interfaces -->
+						<?foreach {interface}?>
+						<interface>
+							<interface-id>{interface-id}</interface-id>
+							<connected-device>{connected-device}</connected-device>
+							<transaction-id>{transaction-id}</transaction-id>
+							<device-mode>{device-mode}</device-mode>
+							<ip-type>{ip-type}</ip-type>
+							<dual-homed>{dual-homed}</dual-homed>
+							<desc>{desc}</desc>
+							<outer-vlan>{outer-vlan}</outer-vlan>
+							<mtu>{mtu}</mtu>
+							<bundle-id>{bundle-id}</bundle-id>  
+							<mtu-load-required>{mtu-load-required}</mtu-load-required>
+							<ipv4-address>{ipv4-address}</ipv4-address>
+							<ipv6-address>{ipv6-address}</ipv6-address>
+							<interface-type>{interface-type}</interface-type>
+							<bfd-required>{bfd-required}</bfd-required>
+							<customer-vlan foreach="{customer-vlan}">
+								<vlan-id>{vlan-id}</vlan-id>
+							</customer-vlan>
+							<!--<cust-desc>{cust-desc}</cust-desc>-->
+							<vrf-name>{vrf-name}</vrf-name>
+							<ipv4-wan-address>{ipv4-wan-address}</ipv4-wan-address>
+							<ipv6-wan-address>{ipv6-wan-address}</ipv6-wan-address>
+							<service-instance-no foreach="{service-instance-no}">
+								<inst-no>{inst-no}</inst-no>
+								<raps-vlan>{raps-vlan}</raps-vlan>
+								<nei-ip>{nei-ip}</nei-ip>
+								<vpn-id>{vpn-id}</vpn-id>
+							</service-instance-no>
+							<trunk-no>{trunk-no}</trunk-no>
+							<service-policy-name>{service-policy-name}</service-policy-name>
+						</interface>
+						<?end?>
+
+						<?foreach {erps-config}?>
+						<erps-config>
+							<device>{device}</device>
+							<ring-no>{ring-no}</ring-no>
+							<transaction-id>{transaction-id}</transaction-id>
+							<major-ring-name>{major-ring-name}</major-ring-name>
+							<device-mode>{device-mode}</device-mode>
+							<erps-desc>{erps-desc}</erps-desc>
+							<exclusion-list foreach="{exclusion-list}">
+								<vlan-id>{vlan-id}</vlan-id>
+							</exclusion-list>
+							<intf-facing-other>{intf-facing-other}</intf-facing-other>
+							<intf-facing-demarc>{intf-facing-demarc}</intf-facing-demarc>
+							<rpl-port-owner>{rpl-port-owner}</rpl-port-owner>
+							<erps-inst-list foreach="{erps-inst-list}">
+								<erps-inst-no>{erps-inst-no}</erps-inst-no>
+									<inclusion-list foreach="{inclusion-list}">
+										<vlan-id>{vlan-id}</vlan-id>
+									</inclusion-list>
+								<service-inst-other>{service-inst-other}</service-inst-other>
+								<service-inst-demarc>{service-inst-demarc}</service-inst-demarc>
+							</erps-inst-list>
+						</erps-config>
+						<?end?>
+
+						<?foreach {demarc}?>
+						<demarc>
+							<device>{device}</device>
+							<customer-vlan-1>{customer-vlan-1}</customer-vlan-1>
+							<flow-id-1>{flow-id-1}</flow-id-1>
+							<flow-id-2>{flow-id-2}</flow-id-2>
+							<flow-id-3>{flow-id-3}</flow-id-3>
+							<flow-id-4>{flow-id-4}</flow-id-4>
+							<port-1-tagged>{port-1-tagged}</port-1-tagged>
+							<port-2-tagged>{port-2-tagged}</port-2-tagged>
+							<port-3-tagged>{port-3-tagged}</port-3-tagged>
+							<port-4-tagged>{port-4-tagged}</port-4-tagged>
+							<policer-1-profile>{policer-1-profile}</policer-1-profile>
+							<policer-2-profile>{policer-2-profile}</policer-2-profile>
+							<policer-3-profile>{policer-3-profile}</policer-3-profile>
+							<policer-4-profile>{policer-4-profile}</policer-4-profile>
+							<pe-type>{pe-type}</pe-type>
+							<bit-value when="{port-1-tagged ='untagged'}">0</bit-value>
+							<bit-value when="{port-1-tagged ='tagged'}">{bit-value}</bit-value>
+							<block-port-no-1>{block-port-no-1}</block-port-no-1>
+							<block-port-no-2>{block-port-no-2}</block-port-no-2>
+							<block-port-no-3>{block-port-no-3}</block-port-no-3>
+							<block-port-no-4>{block-port-no-4}</block-port-no-4>
+							<ingress-port-no-1>{ingress-port-no-1}</ingress-port-no-1>
+							<ingress-port-no-2>{ingress-port-no-2}</ingress-port-no-2>
+							<egress-bridge-port-no-1>{egress-bridge-port-no-1}</egress-bridge-port-no-1>
+							<erps-mode-1>{erps-mode-1}</erps-mode-1>
+							<erps-id-1>{erps-id-1}</erps-id-1>
+							<customer-vlan-2>{customer-vlan-2}</customer-vlan-2>
+							<egress-bridge-port-no-2>{egress-bridge-port-no-2}</egress-bridge-port-no-2>
+							<erps-mode-2>{erps-mode-2}</erps-mode-2>
+							<erps-id-2>{erps-id-2}</erps-id-2>
+							<ingress-port-no-3>{ingress-port-no-3}</ingress-port-no-3>
+							<ingress-port-no-4>{ingress-port-no-4}</ingress-port-no-4>
+							<egress-bridge-port-no-3>{egress-bridge-port-no-3}</egress-bridge-port-no-3>
+							<egress-bridge-port-no-4>{egress-bridge-port-no-4}</egress-bridge-port-no-4>
+						<?foreach {shaper-profile}?>
+							<shaper-profile>
+								<name>{name}</name>
+								<shaper-cir>{shaper-cir}</shaper-cir>
+							</shaper-profile>
+						<?end?>
+						<?foreach {policer-profile}?>
+							<policer-profile>
+								<name>{name}</name>
+								<policer-cir>{policer-cir}</policer-cir>
+							</policer-profile>
+						<?end?>
+						<?foreach {group-profile}?>
+							<group-profile>
+								<name>{name}</name>
+								<queue-block-level-id>{queue-block-level-id}</queue-block-level-id>
+								<shaper-profile-name>{shaper-profile-name}</shaper-profile-name>
+							</group-profile>
+						<?end?>
+						<?foreach {port}?>
+							<port>
+								<customer-port>{customer-port}</customer-port>
+								<group-profile-name>{group-profile-name}</group-profile-name>
+							</port>
+						<?end?>
+						</demarc>
+						<?end?>
+	
+						<!--Start QOS Configuration -->
+					<?foreach {qos-config}?>
+						<qos-config>
+							<device>{device}</device>
+							<qos-name>{qos-name}</qos-name>
+							<transaction-id>{transaction-id}</transaction-id>
+							<parent-class-map-name>{parent-class-map-name}</parent-class-map-name>
+							<cust-vlan>{cust-vlan}</cust-vlan>
+							<child-policy-map-inward>{child-policy-map-inward}</child-policy-map-inward>
+							<child-policy-map-outward>{child-policy-map-outward}</child-policy-map-outward>
+							<policy-map-uni-inward>{policy-map-uni-inward}</policy-map-uni-inward>
+							<policy-map-uni-outward>{policy-map-uni-outward}</policy-map-uni-outward>
+							<l2transport-required>{l2transport-required}</l2transport-required>
+							<shape-value>{shape-value}</shape-value>
+							<interface-id>{interface-id}</interface-id>
+							<int-desc>{int-desc}</int-desc>
+							<cir-value>{cir-value}</cir-value>
+							<bandwidth-value>{bandwidth-value}</bandwidth-value>
+							<burst-value>{burst-value}</burst-value>
+							<police-value>{police-value}</police-value>
+							<gold-bandwidth-value>{gold-bandwidth-value}</gold-bandwidth-value>
+							<silver-bandwidth-value>{silver-bandwidth-value}</silver-bandwidth-value>
+<!-- Modified for TCELL -->
+							<service-provider-name>{service-provider-name}</service-provider-name>
+							<inner-vlan1-name>{inner-vlan1-name}</inner-vlan1-name>
+							<inner-vlan2-name>{inner-vlan2-name}</inner-vlan2-name>
+							<inner-vlan3-name>{inner-vlan3-name}</inner-vlan3-name>
+							<inner-vlan4-name>{inner-vlan4-name}</inner-vlan4-name>
+							<inner-vlan5-name>{inner-vlan5-name}</inner-vlan5-name>
+							<inner-vlan6-name>{inner-vlan6-name}</inner-vlan6-name>
+							<inner-vlan7-name>{inner-vlan7-name}</inner-vlan7-name>
+							<inner-vlan8-name>{inner-vlan8-name}</inner-vlan8-name>		
+							<inner-vlan1-pbit>{inner-vlan1-pbit}</inner-vlan1-pbit>
+							<inner-vlan2-pbit>{inner-vlan2-pbit}</inner-vlan2-pbit>
+							<inner-vlan3-pbit>{inner-vlan3-pbit}</inner-vlan3-pbit>
+							<inner-vlan4-pbit>{inner-vlan4-pbit}</inner-vlan4-pbit>
+							<inner-vlan5-pbit>{inner-vlan5-pbit}</inner-vlan5-pbit>
+							<inner-vlan6-pbit>{inner-vlan6-pbit}</inner-vlan6-pbit>
+							<inner-vlan7-pbit>{inner-vlan7-pbit}</inner-vlan7-pbit>
+							<inner-vlan8-pbit>{inner-vlan8-pbit}</inner-vlan8-pbit>		
+							<inner-vlan1-cir-percent>{inner-vlan1-cir-percent}</inner-vlan1-cir-percent>
+							<inner-vlan2-cir-percent>{inner-vlan2-cir-percent}</inner-vlan2-cir-percent>
+							<inner-vlan3-cir-percent>{inner-vlan3-cir-percent}</inner-vlan3-cir-percent>
+							<inner-vlan4-cir-percent>{inner-vlan4-cir-percent}</inner-vlan4-cir-percent>
+							<inner-vlan5-cir-percent>{inner-vlan5-cir-percent}</inner-vlan5-cir-percent>
+							<inner-vlan6-cir-percent>{inner-vlan6-cir-percent}</inner-vlan6-cir-percent>
+							<inner-vlan7-cir-percent>{inner-vlan7-cir-percent}</inner-vlan7-cir-percent>
+							<inner-vlan8-cir-percent>{inner-vlan8-cir-percent}</inner-vlan8-cir-percent>
+							<shape-burst-value>{shape-burst-value}</shape-burst-value>
+							<cir-burst-value>{cir-burst-value}</cir-burst-value>
+<!-- Modified for CCTV - MVPN -->
+							<class-map-name>{class-map-name}</class-map-name>
+							<class-map-vlan>{class-map-vlan}</class-map-vlan>
+							<policy-map-name>{policy-map-name}</policy-map-name>
+							<qos-group-value>{qos-group-value}</qos-group-value>
+							<qos-cir>{qos-cir}</qos-cir>
+							<peak-burst-value>{peak-burst-value}</peak-burst-value>
+							<police-rate-percent>{police-rate-percent}</police-rate-percent>
+<!-- Modified for L3VPN QOS -->
+							<interface-type>{interface-type}</interface-type>
+							<name-policy-map-parent-in>{name-policy-map-parent-in}</name-policy-map-parent-in>
+							<name-policy-map-parent-out>{name-policy-map-parent-out}</name-policy-map-parent-out>
+							<name-policy-map-child-in>{name-policy-map-child-in}</name-policy-map-child-in>
+							<name-policy-map-child-out>{name-policy-map-child-out}</name-policy-map-child-out>
+
+							<?foreach {list-policy-map-class-in}?>
+							<list-policy-map-class-in>
+								<policy-map-class-name-in>{policy-map-class-name-in}</policy-map-class-name-in>
+								<police-cir-percent>{police-cir-percent}</police-cir-percent>
+								<police-rate-percent>{police-rate-percent}</police-rate-percent>
+								<mpls-exp-value>{mpls-exp-value}</mpls-exp-value>
+								<qos-group-value>{qos-group-value}</qos-group-value>
+							</list-policy-map-class-in>
+							<?end?>
+
+							<?foreach {list-policy-map-class-out}?>
+							<list-policy-map-class-out>
+								<policy-map-class-name-out>{policy-map-class-name-out}</policy-map-class-name-out>
+								<priority-level>{priority-level}</priority-level>
+								<priority-percent>{priority-percent}</priority-percent>
+								<police-rate-percent>{police-rate-percent}</police-rate-percent>
+								<bandwidth-percent>{bandwidth-percent}</bandwidth-percent>
+								<value-queue-limit>{value-queue-limit}</value-queue-limit>
+							</list-policy-map-class-out>
+							<?end?>
+
+							<?foreach {list-class-map-match-in}?>
+							<list-class-map-match-in>
+								<class-map-name-in>{class-map-name-in}</class-map-name-in>
+								<cos>{cos}</cos>
+								<destination-address>{destination-address}</destination-address>
+								<dscp>{dscp}</dscp>
+								<precedence>{precedence}</precedence>
+								<qos-group>{qos-group}</qos-group>
+								<source-address>{source-address}</source-address>
+								<vlan>{vlan}</vlan>
+								<description-class-map>{description-class-map}</description-class-map>
+								<access-group-ipv4>{access-group-ipv4}</access-group-ipv4>
+								<access-group-ipv6>{access-group-ipv6}</access-group-ipv6>
+							</list-class-map-match-in>
+							<?end?>
+
+							<?foreach {list-class-map-match-out}?>
+							<list-class-map-match-out>
+								<class-map-name-out>{class-map-name-out}</class-map-name-out>
+								<qos-group>{qos-group}</qos-group>
+								<description-class-map>{description-class-map}</description-class-map>
+							</list-class-map-match-out>
+							<?end?>
+						</qos-config>
+					<?end?>
+						<!--End QOS Configuration -->
+						
+						<!--Configuration for bgp package-->
+						<?foreach {bgp-config}?>
+						<bgp-config>
+							<device>{device}</device>
+							<vrf-name>{vrf-name}</vrf-name>
+							<transaction-id>{transaction-id}</transaction-id>
+							<provider-as-number>{provider-as-number}</provider-as-number>
+							<ip-type>{ip-type}</ip-type>
+							<rd>{rd}</rd>
+							<ipv4-neighbor-address>{ipv4-neighbor-address}</ipv4-neighbor-address>
+							<ipv4-remote-as-no>{ipv4-remote-as-no}</ipv4-remote-as-no>
+							<ipv4-route-map-in>{ipv4-route-map-in}</ipv4-route-map-in>
+							<ipv4-route-map-out>{ipv4-route-map-out}</ipv4-route-map-out>		
+							<ipv6-neighbor-address>{ipv6-neighbor-address}</ipv6-neighbor-address>
+							<ipv6-remote-as-no>{ipv6-remote-as-no}</ipv6-remote-as-no>
+							<ipv6-route-map-in>{ipv6-route-map-in}</ipv6-route-map-in>
+							<ipv6-route-map-out>{ipv6-route-map-out}</ipv6-route-map-out>
+							<pe-ce-bgp-default>{pe-ce-bgp-default}</pe-ce-bgp-default>
+							<route-policy-default>{route-policy-default}</route-policy-default>
+							<ipv4-neighbor-description>{ipv4-neighbor-description}</ipv4-neighbor-description>
+							<ipv6-neighbor-description>{ipv6-neighbor-description}</ipv6-neighbor-description>
+							<as-override-required>{as-override-required}</as-override-required>
+						</bgp-config>
+						<?end?>
+						
+						<!--Configuration for ip-route package-->
+						<?foreach {ip-route}?>
+						<ip-route>
+							<device>{device}</device>
+							<vrf-name>{vrf-name}</vrf-name>
+							<transaction-id>{transaction-id}</transaction-id>
+							<ip-type>{ip-type}</ip-type>
+							<destination-prefix>{destination-prefix}</destination-prefix>
+							<destination-prefix-mask>{destination-prefix-mask}</destination-prefix-mask>
+							<forwarding-router-address>{forwarding-router-address}</forwarding-router-address>
+							<ipv6-prefix>{ipv6-prefix}</ipv6-prefix>
+							<ipv6-address-next-hop>{ipv6-address-next-hop}</ipv6-address-next-hop>
+						</ip-route>
+						<?end?>
+						<!--Configuration for interface-ill package-->
+						<?foreach {interface-ill}?>
+						<interface-ill>
+							<device>{device}</device>
+							<interface-id>{interface-id}</interface-id>
+							<transaction-id>{transaction-id}</transaction-id>
+							<device-mode>{device-mode}</device-mode>
+							<ip-type>{ip-type}</ip-type>
+							<interface-type>{interface-type}</interface-type>
+
+							<interface-description>{interface-description}</interface-description>
+							<service-instance-id>{service-instance-id}</service-instance-id>
+							<service-instance-description>{service-instance-description}</service-instance-description>
+							<dot1q-id>{dot1q-id}</dot1q-id>
+							<bridge-domain-id>{bridge-domain-id}</bridge-domain-id>		
+							<encapsulation>{encapsulation}</encapsulation>
+							<port-link>{port-link}</port-link>
+							<vrf-name>{vrf-name}</vrf-name>
+							<ipv4-address>{ipv4-address}</ipv4-address>
+							<ipv4-subnet-mask>{ipv4-subnet-mask}</ipv4-subnet-mask>
+							<ipv6-address-prefix>{ipv6-address-prefix}</ipv6-address-prefix>
+							<service-policy-name>{service-policy-name}</service-policy-name>
+							<channel-group-number>{channel-group-number}</channel-group-number>
+							<bridge-group-name>{bridge-group-name}</bridge-group-name>
+							<bridge-domain-name>{bridge-domain-name}</bridge-domain-name>
+							<subinterface-description>{subinterface-description}</subinterface-description>
+							<bundle-id>{bundle-id}</bundle-id>
+							<bundle-mode>{bundle-mode}</bundle-mode>
+							<protocol-type>{../routing-protocol}</protocol-type>
+							<ospf-process-id>{ospf-process-id}</ospf-process-id>
+							<ospf-area-id>{ospf-area-id}</ospf-area-id>
+						</interface-ill>
+						<?end?>
+					</link>
+					<?end?>
+		</l3vpn>
+	</services>
+	</config-template>

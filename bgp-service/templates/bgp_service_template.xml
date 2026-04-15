@@ -1,0 +1,178 @@
+<config-template xmlns="http://tail-f.com/ns/config/1.0"
+    servicepoint="bgp">
+    <devices xmlns="http://tail-f.com/ns/ncs">
+        <device>
+            <name>{device}</name>
+            <config>
+                <router xmlns="urn:ios" when="{pe-ce-bgp-default='connected' or pe-ce-bgp-default='static'}">
+                    <bgp>
+                        <as-no>{provider-as-number}</as-no>
+                        <address-family>
+                            <with-vrf when="{ip-type='ipv4' or ip-type='both'}">
+                                <ipv4>
+                                    <af>unicast</af>
+                                    <vrf>
+                                        <name>{vrf-name}</name>
+                                        <redistribute>
+                                            <connected/>
+                                            <static/>
+                                        </redistribute>
+                                    </vrf>
+                                </ipv4>
+                            </with-vrf>
+                            <ipv6-with-vrf when="{ip-type='ipv6' or ip-type='both'}">
+                                <ipv6>
+                                    <af>unicast</af>
+                                    <vrf>
+                                        <name>{vrf-name}</name>
+                                        <redistribute>
+                                            <connected/>
+                                            <static/>
+                                        </redistribute>
+                                    </vrf>
+                                </ipv6>
+                            </ipv6-with-vrf>
+                        </address-family>
+                    </bgp>
+                </router>
+
+                <router xmlns="urn:ios" when="{pe-ce-bgp-default='yes' or pe-ce-bgp-default='no'}">
+                    <bgp>
+                        <as-no>{provider-as-number}</as-no>
+                        <address-family>
+                            <with-vrf when="{ip-type='ipv4' or ip-type='both'}">
+                                <ipv4>
+                                    <af>unicast</af>
+                                    <vrf>
+                                        <name>{vrf-name}</name>
+                                        <redistribute>
+                                            <connected/>
+                                            <static/>
+                                        </redistribute>
+                                        <neighbor>
+                                            <id>{ipv4-neighbor-address}</id>
+                                            <remote-as>{ipv4-remote-as-no}</remote-as>
+                                            <description>{ipv4-neighbor-description}</description>
+                                            <activate/>
+                                            <as-override when="{as-override-required='yes'}"/>
+                                            <default-originate when="{pe-ce-bgp-default='yes'}"/>
+                                            <route-map>
+                                                <direction>in</direction>
+                                                <route-map-name>{ipv4-route-map-in}</route-map-name>
+                                            </route-map>
+                                            <route-map>
+                                                <direction>out</direction>
+                                                <route-map-name>{ipv4-route-map-out}</route-map-name>
+                                            </route-map>
+                                        </neighbor>
+                                    </vrf>
+                                </ipv4>
+                            </with-vrf>
+                            <ipv6-with-vrf when="{ip-type='ipv6' or ip-type='both'}">
+                                <ipv6>
+                                    <af>unicast</af>
+                                    <vrf>
+                                        <name>{vrf-name}</name>
+                                        <redistribute>
+                                            <connected/>
+                                            <static/>
+                                        </redistribute>
+                                        <neighbor>
+                                            <id>{ipv6-neighbor-address}</id>
+                                            <remote-as>{ipv6-remote-as-no}</remote-as>
+                                            <description>{ipv6-neighbor-description}</description>
+                                            <activate when="{pe-ce-bgp-default='yes' or pe-ce-bgp-default='no'}"/>
+                                            <as-override when="{as-override-required='yes'}"/>
+                                            <default-originate when="{pe-ce-bgp-default='yes'}"/>
+                                            <route-map>
+                                                <direction>in</direction>
+                                                <route-map-name>{ipv6-route-map-in}</route-map-name>
+                                            </route-map>
+                                            <route-map>
+                                                <direction>out</direction>
+                                                <route-map-name>{ipv6-route-map-out}</route-map-name>
+                                            </route-map>
+                                        </neighbor>
+                                    </vrf>
+                                </ipv6>
+                            </ipv6-with-vrf>
+                        </address-family>
+                    </bgp>
+                </router>
+
+                <router xmlns="http://tail-f.com/ned/cisco-ios-xr">
+                    <bgp>
+                        <bgp-no-instance>
+                            <id>{provider-as-number}</id>
+                            <vrf>
+                                <name>{vrf-name}</name>
+                                <rd>{rd}</rd>
+                                <default-information when="{pe-ce-bgp-default='yes'}">
+                                    <originate/>
+                                </default-information>
+                                <address-family>
+                                    <ipv4 when="{ip-type='ipv4' or ip-type='both'}">
+                                        <unicast>
+                                            <redistribute>
+                                                <connected/>
+                                                <static/>
+                                            </redistribute>
+                                        </unicast>
+                                    </ipv4>
+                                    <ipv6 when="{ip-type='ipv6' or ip-type='both'}">
+                                        <unicast>
+                                            <redistribute>
+                                                <connected/>
+                                                <static/>
+                                            </redistribute>
+                                        </unicast>
+                                    </ipv6>
+                                </address-family>
+                                <neighbor when="{(pe-ce-bgp-default='yes' or pe-ce-bgp-default='no') and boolean(ipv4-neighbor-address)}">
+                                    <id>{ipv4-neighbor-address}</id>
+                                    <remote-as>{ipv4-remote-as-no}</remote-as>
+                                    <description>{ipv4-neighbor-description}</description>
+                                    <address-family>
+                                        <ipv4>
+                                            <unicast>
+                                                <route-policy>
+                                                    <direction>in</direction>
+                                                    <name>{ipv4-route-map-in}</name>
+                                                </route-policy>
+                                                <route-policy>
+                                                    <direction>out</direction>
+                                                    <name>{ipv4-route-map-out}</name>
+                                                </route-policy>
+                                                <as-override when="{as-override-required='yes'}"/>
+                                            </unicast>
+                                        </ipv4>
+                                    </address-family>
+                                </neighbor>
+                                <neighbor when="{(pe-ce-bgp-default='yes' or pe-ce-bgp-default='no') and boolean(ipv6-neighbor-address)}">
+                                    <id>{ipv6-neighbor-address}</id>
+                                    <remote-as>{ipv6-remote-as-no}</remote-as>
+                                    <description>{ipv6-neighbor-description}</description>
+                                    <address-family>
+                                        <ipv6>
+                                            <unicast>
+                                                <route-policy>
+                                                    <direction>in</direction>
+                                                    <name>{ipv6-route-map-in}</name>
+                                                </route-policy>
+                                                <route-policy>
+                                                    <direction>out</direction>
+                                                    <name>{ipv6-route-map-out}</name>
+                                                </route-policy>
+                                                <as-override when="{as-override-required='yes'}"/>
+                                            </unicast>
+                                        </ipv6>
+                                    </address-family>
+                                </neighbor>
+                            </vrf>
+                        </bgp-no-instance>
+                    </bgp>
+                </router>
+            </config>
+        </device>
+    </devices>
+</config-template>
